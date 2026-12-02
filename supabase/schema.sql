@@ -113,3 +113,7 @@ create policy "allow_all_sale_items" on public.sale_items for all using (true) w
 
 drop policy if exists "allow_all_account_movements" on public.account_movements;
 create policy "allow_all_account_movements" on public.account_movements for all using (true) with check (true);
+
+grant usage on schema public to anon, authenticated;
+grant all on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
