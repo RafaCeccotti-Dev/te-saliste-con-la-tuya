@@ -1,11 +1,25 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const rawUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
+const rawKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+const normalizedUrl =
+  rawUrl && !/^https?:\/\//i.test(rawUrl) ? `https://${rawUrl}` : rawUrl;
+
+const isValidHttpUrl = (value: string) => {
+  try {
+    const u = new URL(value);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+export const isSupabaseConfigured = Boolean(
+  normalizedUrl && isValidHttpUrl(normalizedUrl) && rawKey
+);
 
 export const supabase: SupabaseClient = createClient(
-  supabaseUrl || "https://placeholder.supabase.co",
-  supabaseAnonKey || "placeholder-key"
+  isSupabaseConfigured ? normalizedUrl : "https://placeholder.supabase.co",
+  isSupabaseConfigured ? rawKey : "placeholder-key"
 );
