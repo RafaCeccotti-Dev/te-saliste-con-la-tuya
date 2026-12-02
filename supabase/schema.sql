@@ -6,6 +6,7 @@
 -- 1. Productos / Stock
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
+  code text,
   name text not null,
   category text not null default 'General',
   size text,
@@ -81,6 +82,7 @@ create table if not exists public.cash_movements (
 -- Índices
 create index if not exists idx_products_active on public.products(active);
 create index if not exists idx_products_name on public.products(name);
+create index if not exists idx_products_code on public.products(code);
 create index if not exists idx_sales_created_at on public.sales(created_at desc);
 create index if not exists idx_sale_items_sale_id on public.sale_items(sale_id);
 create index if not exists idx_account_movements_client_id on public.account_movements(client_id, created_at desc);

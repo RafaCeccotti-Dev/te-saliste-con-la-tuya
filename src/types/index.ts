@@ -6,6 +6,7 @@ export type PaymentMethod =
 
 export interface Product {
   id: string;
+  code: string | null;
   name: string;
   category: string;
   size: string | null;
@@ -95,7 +96,7 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   efectivo: "Efectivo",
   transferencia: "Transferencia",
   tarjeta: "Tarjeta",
-  cuenta_corriente: "Cuenta Corriente (Fiado)",
+  cuenta_corriente: "Cuenta Corriente",
 };
 
 export const PRODUCT_CATEGORIES = [

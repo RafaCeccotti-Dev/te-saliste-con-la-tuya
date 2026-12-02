@@ -21,6 +21,7 @@ export async function getProducts(includeInactive = false): Promise<Product[]> {
 }
 
 export async function createProduct(input: {
+  code?: string;
   name: string;
   category: string;
   size?: string;
@@ -32,6 +33,7 @@ export async function createProduct(input: {
   const { data, error } = await supabase
     .from("products")
     .insert({
+      code: input.code?.trim().toUpperCase() || null,
       name: input.name.trim(),
       category: input.category.trim() || "General",
       size: input.size?.trim() || null,
@@ -50,7 +52,7 @@ export async function createProduct(input: {
 
 export async function updateProduct(
   id: string,
-  input: Partial<Pick<Product, "name" | "category" | "size" | "color" | "price" | "stock" | "min_stock" | "active">>
+  input: Partial<Pick<Product, "code" | "name" | "category" | "size" | "color" | "price" | "stock" | "min_stock" | "active">>
 ): Promise<Product> {
   const { data, error } = await supabase
     .from("products")

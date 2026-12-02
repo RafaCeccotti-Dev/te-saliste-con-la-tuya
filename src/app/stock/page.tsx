@@ -32,6 +32,7 @@ export default function StockPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState({
+    code: "",
     name: "",
     category: "Remeras",
     size: "",
@@ -73,6 +74,7 @@ export default function StockPage() {
       if (categoryFilter !== "Todas" && p.category !== categoryFilter) return false;
       if (!q) return true;
       return (
+        (p.code || "").toLowerCase().includes(q) ||
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         (p.size || "").toLowerCase().includes(q) ||
@@ -84,6 +86,7 @@ export default function StockPage() {
   const openCreate = () => {
     setEditing(null);
     setForm({
+      code: "",
       name: "",
       category: "Remeras",
       size: "",
@@ -98,6 +101,7 @@ export default function StockPage() {
   const openEdit = (p: Product) => {
     setEditing(p);
     setForm({
+      code: p.code || "",
       name: p.name,
       category: p.category,
       size: p.size || "",
@@ -115,6 +119,7 @@ export default function StockPage() {
     setSaving(true);
     try {
       const payload = {
+        code: form.code.trim().toUpperCase() || undefined,
         name: form.name.trim(),
         category: form.category,
         size: form.size.trim() || undefined,
@@ -126,6 +131,7 @@ export default function StockPage() {
       if (editing) {
         await updateProduct(editing.id, {
           ...payload,
+          code: payload.code ?? null,
           size: payload.size ?? null,
           color: payload.color ?? null,
         });
@@ -196,7 +202,7 @@ export default function StockPage() {
           <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Buscar por nombre, talle, color..."
+            placeholder="Buscar por código, nombre, talle, color..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
@@ -253,6 +259,11 @@ export default function StockPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
+                    {p.code && (
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">
+                        {p.code}
+                      </span>
+                    )}
                     <h3 className="font-semibold text-zinc-950">{p.name}</h3>
                     {!p.active && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-700">
@@ -346,17 +357,32 @@ export default function StockPage() {
               </button>
             </div>
             <form onSubmit={handleSave} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-600 mb-1">
-                  Nombre del producto *
-                </label>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Ej: Gorra Nike Negra"
-                  className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm"
-                />
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                    Código
+                  </label>
+                  <input
+                    value={form.code}
+                    onChange={(e) =>
+                      setForm({ ...form, code: e.target.value.toUpperCase() })
+                    }
+                    placeholder="Ej: GN01"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm font-mono uppercase"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                    Nombre del producto *
+                  </label>
+                  <input
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Ej: Gorra Nike Negra"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

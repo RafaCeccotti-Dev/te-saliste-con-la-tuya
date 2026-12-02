@@ -74,6 +74,7 @@ export default function VentasPage() {
     return products.filter((p) => {
       if (!q) return true;
       return (
+        (p.code || "").toLowerCase().includes(q) ||
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         (p.size || "").toLowerCase().includes(q) ||
@@ -182,7 +183,7 @@ export default function VentasPage() {
             <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Buscar producto para agregar..."
+              placeholder="Buscar por código (ej: GN01) o nombre..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
@@ -214,9 +215,16 @@ export default function VentasPage() {
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-semibold text-sm text-zinc-900 leading-snug">
-                        {p.name}
-                      </p>
+                      <div className="min-w-0">
+                        {p.code && (
+                          <span className="inline-block font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 mb-1">
+                            {p.code}
+                          </span>
+                        )}
+                        <p className="font-semibold text-sm text-zinc-900 leading-snug">
+                          {p.name}
+                        </p>
+                      </div>
                       <span className="text-sm font-bold text-zinc-950 shrink-0">
                         {formatCurrency(p.price)}
                       </span>

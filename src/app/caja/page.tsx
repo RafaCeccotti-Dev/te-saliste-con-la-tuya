@@ -9,6 +9,16 @@ import {
   X,
 } from "lucide-react";
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
   createCashMovement,
   deleteCashMovement,
   getCashMovements,
@@ -91,6 +101,33 @@ export default function CajaPage() {
 
   const balance = totalIngresos - totalEgresos;
 
+  // Datos agrupados por día para el gráfico animado
+  const dailyChartData = useMemo(() => {
+    const map = new Map<string, { day: string; Ingresos: number; Egresos: number }>();
+    for (const m of [...filtered].reverse()) {
+      const d = new Date(m.created_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const label = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const curr = map.get(key) ?? { day: label, Ingresos: 0, Egresos: 0 };
+      if (m.type === "ingreso") curr.Ingresos += m.amount;
+      else curr.Egresos += m.amount;
+      map.set(key, curr);
+    }
+    return Array.from(map.values()).slice(-14);
+  }, [filtered]);
+
+  // Egresos por categoría
+  const expenseByCategory = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const m of filtered) {
+      if (m.type !== "egreso") continue;
+      map.set(m.category, (map.get(m.category) ?? 0) + m.amount);
+    }
+    return Array.from(map.entries())
+      .map(([name, total]) => ({ name, total }))
+      .sort((a, b) => b.total - a.total);
+  }, [filtered]);
+
   const openModal = (type: "ingreso" | "egreso") => {
     setModalType(type);
     setCategory(
@@ -145,20 +182,20 @@ export default function CajaPage() {
             Caja · Ingresos y Egresos
           </h2>
           <p className="text-sm text-neutral-500">
-            Las ventas cobradas y pagos de fiado se suman solos. Registrá acá tus gastos.
+            Las ventas cobradas y pagos de cuentas corrientes se suman solos.
           </p>
         </div>
         <div className="grid grid-cols-2 sm:flex gap-2">
           <button
             onClick={() => openModal("ingreso")}
-            className="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs"
           >
             <ArrowDownCircle className="w-4 h-4" />
             Ingreso
           </button>
           <button
             onClick={() => openModal("egreso")}
-            className="inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs"
           >
             <ArrowUpCircle className="w-4 h-4" />
             Egreso / Gasto
@@ -181,7 +218,7 @@ export default function CajaPage() {
             onClick={() => setPeriod(key)}
             className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               period === key
-                ? "bg-neutral-950 text-white"
+                ? "bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-xs"
                 : "text-neutral-600 hover:bg-neutral-100"
             }`}
           >
@@ -192,31 +229,31 @@ export default function CajaPage() {
 
       {/* Tarjetas de resumen */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+        <div className="bg-white rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-500 p-4 sm:p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
             Ingresos
           </p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1.5">
+          <p className="text-2xl font-black text-emerald-600 mt-1.5">
             {loading ? "..." : formatCurrency(totalIngresos)}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+        <div className="bg-white rounded-2xl border border-rose-200 border-t-4 border-t-rose-500 p-4 sm:p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
             Egresos
           </p>
-          <p className="text-2xl font-bold text-rose-600 mt-1.5">
+          <p className="text-2xl font-black text-rose-600 mt-1.5">
             {loading ? "..." : formatCurrency(totalEgresos)}
           </p>
         </div>
-        <div className="bg-neutral-950 text-white rounded-2xl p-4 sm:p-5">
+        <div className="bg-gradient-to-br from-neutral-950 to-neutral-800 text-white rounded-2xl p-4 sm:p-5 shadow-md">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
               Balance en caja
             </p>
-            <Wallet className="w-4 h-4 text-neutral-400" />
+            <Wallet className="w-4 h-4 text-amber-300" />
           </div>
           <p
-            className={`text-2xl font-bold mt-1.5 ${
+            className={`text-2xl font-black mt-1.5 ${
               balance < 0 ? "text-rose-400" : "text-white"
             }`}
           >
@@ -224,6 +261,90 @@ export default function CajaPage() {
           </p>
         </div>
       </div>
+
+      {/* Gráficos animados */}
+      {!loading && dailyChartData.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+            <h3 className="font-bold text-neutral-950 mb-3 text-sm">
+              Evolución diaria · Ingresos vs Egresos
+            </h3>
+            <div className="h-60 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={dailyChartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis dataKey="day" tick={{ fontSize: 11 }} />
+                  <YAxis
+                    tick={{ fontSize: 10 }}
+                    tickFormatter={(v) =>
+                      v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${v}`
+                    }
+                  />
+                  <Tooltip
+                    formatter={(value) => formatCurrency(Number(value ?? 0))}
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid #e5e5e5",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Bar
+                    dataKey="Ingresos"
+                    fill="#10b981"
+                    radius={[6, 6, 0, 0]}
+                    animationDuration={800}
+                  />
+                  <Bar
+                    dataKey="Egresos"
+                    fill="#f43f5e"
+                    radius={[6, 6, 0, 0]}
+                    animationDuration={800}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
+            <h3 className="font-bold text-neutral-950 mb-3 text-sm">
+              Egresos por categoría
+            </h3>
+            {expenseByCategory.length === 0 ? (
+              <p className="text-xs text-neutral-400 py-10 text-center">
+                Sin egresos en este período.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {expenseByCategory.map((item) => {
+                  const pct =
+                    totalEgresos > 0
+                      ? Math.round((item.total / totalEgresos) * 100)
+                      : 0;
+                  return (
+                    <div key={item.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-neutral-700 truncate pr-2">
+                          {item.name}
+                        </span>
+                        <span className="font-bold text-rose-600 shrink-0">
+                          {formatCurrency(item.total)} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-rose-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-700"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Movimientos */}
       <div className="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5">
@@ -352,7 +473,7 @@ export default function CajaPage() {
                 <input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Ej: Compra de remeras en Flores"
+                  placeholder="Ej: Compra de remeras"
                   className="w-full px-3 py-2 rounded-xl border border-neutral-200 text-sm"
                 />
               </div>

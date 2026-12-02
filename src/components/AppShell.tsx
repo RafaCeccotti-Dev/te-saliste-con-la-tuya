@@ -13,79 +13,79 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Inicio", icon: Home },
-  { href: "/ventas", label: "Ventas", icon: ShoppingBag },
-  { href: "/stock", label: "Stock", icon: Package },
-  { href: "/cuenta-corriente", label: "Fiado", icon: Users },
-  { href: "/caja", label: "Caja", icon: Wallet },
+  { href: "/", label: "Inicio", mobileLabel: "Inicio", icon: Home, accent: "from-rose-500 to-amber-500" },
+  { href: "/ventas", label: "Ventas", mobileLabel: "Ventas", icon: ShoppingBag, accent: "from-fuchsia-600 to-rose-500" },
+  { href: "/stock", label: "Stock", mobileLabel: "Stock", icon: Package, accent: "from-amber-500 to-orange-500" },
+  { href: "/cuenta-corriente", label: "Cuentas Corrientes", mobileLabel: "Cuentas", icon: Users, accent: "from-violet-600 to-fuchsia-600" },
+  { href: "/caja", label: "Caja", mobileLabel: "Caja", icon: Wallet, accent: "from-emerald-600 to-teal-500" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-dvh bg-[#f7f6f3] text-neutral-950 flex flex-col md:flex-row">
+    <div className="min-h-dvh bg-gradient-to-br from-rose-50/70 via-[#faf7f4] to-amber-50/60 text-neutral-950 flex flex-col md:flex-row">
       {/* Sidebar Desktop */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white text-neutral-950 border-r border-neutral-200">
-        <div className="px-5 py-5 border-b border-neutral-200 flex items-center gap-3">
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-neutral-950 text-white border-r border-neutral-800">
+        <div className="px-5 py-5 border-b border-white/10 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
             alt="Te Saliste con la Tuya"
-            className="w-12 h-12 rounded-xl object-contain border border-neutral-200 bg-white p-1 shrink-0"
+            className="w-12 h-12 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm"
           />
           <div className="min-w-0">
-            <h1 className="text-sm font-black tracking-tight text-neutral-950 leading-tight uppercase">
+            <h1 className="text-sm font-black tracking-tight text-white leading-tight uppercase">
               Te Saliste con la Tuya
             </h1>
-            <p className="text-[11px] text-neutral-500 italic">clothing store</p>
+            <p className="text-[11px] text-rose-300 italic">clothing store</p>
           </div>
         </div>
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        <nav className="flex-1 px-3 py-5 space-y-1.5">
+          {NAV_ITEMS.map(({ href, label, icon: Icon, accent }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   active
-                    ? "bg-neutral-950 text-white font-semibold"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
+                    ? `bg-gradient-to-r ${accent} text-white font-semibold shadow-md`
+                    : "text-neutral-300 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                {label}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{label}</span>
               </Link>
             );
           })}
         </nav>
-        <div className="px-5 py-4 border-t border-neutral-200 text-[11px] text-neutral-400">
-          Stock · Ventas · Fiado · Caja
+        <div className="px-5 py-4 border-t border-white/10 text-[11px] text-neutral-400">
+          Stock · Ventas · Cuentas Corrientes · Caja
         </div>
       </aside>
 
       {/* Topbar Mobile */}
-      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-neutral-200 px-3.5 py-2.5 flex items-center justify-between">
+      <header className="md:hidden sticky top-0 z-30 bg-neutral-950 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md">
         <Link href="/" className="flex items-center gap-2.5 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
             alt="Te Saliste con la Tuya"
-            className="w-9 h-9 rounded-lg object-contain border border-neutral-200 bg-white p-0.5 shrink-0"
+            className="w-9 h-9 rounded-lg object-contain bg-white p-0.5 shrink-0"
           />
           <div className="min-w-0">
-            <p className="text-xs font-black tracking-tight text-neutral-950 uppercase truncate leading-tight">
+            <p className="text-xs font-black tracking-tight text-white uppercase truncate leading-tight">
               Te Saliste con la Tuya
             </p>
-            <p className="text-[10px] text-neutral-500 italic leading-tight">
+            <p className="text-[10px] text-rose-300 italic leading-tight">
               clothing store
             </p>
           </div>
         </Link>
         <Link
           href="/ventas"
-          className="bg-neutral-950 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0"
+          className="bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 shadow-sm"
         >
           + Vender
         </Link>
@@ -101,8 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="font-semibold">Falta conectar Supabase</p>
                 <p className="text-amber-900/90 mt-0.5">
                   Configurá <code className="font-mono bg-amber-100 px-1 rounded">NEXT_PUBLIC_SUPABASE_URL</code> y{" "}
-                  <code className="font-mono bg-amber-100 px-1 rounded">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> en Vercel o{" "}
-                  <code className="font-mono bg-amber-100 px-1 rounded">.env.local</code>.
+                  <code className="font-mono bg-amber-100 px-1 rounded">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> en Vercel.
                 </p>
               </div>
             </div>
@@ -112,22 +111,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Bottom Navigation Mobile (iPhone PWA) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-neutral-200 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <div className="grid grid-cols-5 gap-0.5">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-rose-100 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div className="grid grid-cols-5 gap-1">
+          {NAV_ITEMS.map(({ href, mobileLabel, icon: Icon, accent }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium transition-colors ${
+                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium transition-all ${
                   active
-                    ? "text-white bg-neutral-950 font-semibold"
+                    ? `bg-gradient-to-r ${accent} text-white font-semibold shadow-sm`
                     : "text-neutral-500"
                 }`}
               >
                 <Icon className="w-4 h-4 mb-0.5" />
-                {label}
+                {mobileLabel}
               </Link>
             );
           })}

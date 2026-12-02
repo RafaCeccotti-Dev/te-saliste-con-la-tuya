@@ -136,7 +136,7 @@ export default function CuentaCorrientePage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900">
-            Cuenta Corriente (Fiado)
+            Cuentas Corrientes
           </h2>
           <p className="text-sm text-zinc-500">
             Total a cobrar:{" "}
