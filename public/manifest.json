@@ -1,17 +1,17 @@
 {
-  "name": "Te Saliste con la Tuya",
+  "name": "Te Saliste con la Tuya — Clothing Store",
   "short_name": "Te Saliste",
-  "description": "Sistema de stock, ventas y cuenta corriente para Te Saliste con la Tuya",
+  "description": "Sistema de stock, ventas, cuenta corriente y caja para Te Saliste con la Tuya",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#18181b",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { createCashMovement } from "./cash";
 import { registerAccountMovement } from "./clients";
 import { adjustProductStock } from "./products";
 import type { PaymentMethod, Sale, SaleItem } from "@/types";
@@ -89,7 +90,7 @@ export async function createSale(input: {
     await adjustProductStock(item.productId, -item.quantity);
   }
 
-  // 4. Si es cuenta corriente, sumar deuda al cliente
+  // 4. Si es cuenta corriente, sumar deuda al cliente; si se cobró en el acto, sumar a Caja
   if (input.paymentMethod === "cuenta_corriente" && input.clientId) {
     await registerAccountMovement({
       clientId: input.clientId,
@@ -98,6 +99,21 @@ export async function createSale(input: {
       saleId: saleData.id,
       description: `Venta #${String(saleData.receipt_number).padStart(5, "0")}`,
     });
+  } else {
+    try {
+      await createCashMovement({
+        type: "ingreso",
+        category: "Venta",
+        amount: total,
+        payment_method: input.paymentMethod,
+        sale_id: saleData.id,
+        description: `Venta #${String(saleData.receipt_number).padStart(5, "0")}${
+          input.customerName?.trim() ? ` · ${input.customerName.trim()}` : ""
+        }`,
+      });
+    } catch {
+      // No bloquear la venta si todavía no se creó la tabla cash_movements
+    }
   }
 
   const sale: Sale = {

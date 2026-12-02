@@ -7,6 +7,7 @@ import {
   Phone,
   ArrowDownCircle,
   ArrowUpCircle,
+  MessageCircle,
   X,
 } from "lucide-react";
 import {
@@ -17,6 +18,7 @@ import {
 } from "@/services/clients";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { buildClientWhatsAppUrl } from "@/lib/whatsapp";
 import type { AccountMovement, Client } from "@/types";
 
 export default function CuentaCorrientePage() {
@@ -299,6 +301,19 @@ export default function CuentaCorrientePage() {
               >
                 <X className="w-5 h-5" />
               </button>
+            </div>
+
+            {/* Enviar ficha por WhatsApp */}
+            <div className="pt-3">
+              <a
+                href={buildClientWhatsAppUrl(selected, movements)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Enviar ficha por WhatsApp
+              </a>
             </div>
 
             {/* Registrar pago o cargo */}

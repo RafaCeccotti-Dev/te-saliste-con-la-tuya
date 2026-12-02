@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { createCashMovement } from "./cash";
 import type { AccountMovement, Client } from "@/types";
 
 export async function getClients(): Promise<Client[]> {
@@ -94,6 +95,28 @@ export async function registerAccountMovement(input: {
     .eq("id", input.clientId);
 
   if (updateError) throw new Error(updateError.message);
+
+  // Si es un pago, registrarlo automáticamente como ingreso en Caja
+  if (input.type === "pago") {
+    try {
+      const { data: clientInfo } = await supabase
+        .from("clients")
+        .select("name")
+        .eq("id", input.clientId)
+        .single();
+      await createCashMovement({
+        type: "ingreso",
+        category: "Cobro Cuenta Corriente",
+        amount: input.amount,
+        payment_method: "efectivo",
+        description: `${clientInfo?.name || "Cliente"}${
+          input.description?.trim() ? ` · ${input.description.trim()}` : ""
+        }`,
+      });
+    } catch {
+      // No bloquear el pago si todavía no se creó cash_movements
+    }
+  }
 
   return {
     movement: { ...movement, amount: Number(movement.amount) },

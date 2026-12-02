@@ -66,12 +66,25 @@ create table if not exists public.account_movements (
   created_at timestamptz not null default now()
 );
 
+-- 6. Caja: Ingresos y Egresos
+create table if not exists public.cash_movements (
+  id uuid primary key default gen_random_uuid(),
+  type text not null check (type in ('ingreso', 'egreso')),
+  category text not null default 'General',
+  amount numeric(12, 2) not null check (amount > 0),
+  payment_method text not null default 'efectivo',
+  description text,
+  sale_id uuid references public.sales(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
 -- Índices
 create index if not exists idx_products_active on public.products(active);
 create index if not exists idx_products_name on public.products(name);
 create index if not exists idx_sales_created_at on public.sales(created_at desc);
 create index if not exists idx_sale_items_sale_id on public.sale_items(sale_id);
 create index if not exists idx_account_movements_client_id on public.account_movements(client_id, created_at desc);
+create index if not exists idx_cash_movements_created_at on public.cash_movements(created_at desc);
 
 -- Trigger para updated_at
 create or replace function public.set_updated_at()
@@ -98,6 +111,7 @@ alter table public.clients enable row level security;
 alter table public.sales enable row level security;
 alter table public.sale_items enable row level security;
 alter table public.account_movements enable row level security;
+alter table public.cash_movements enable row level security;
 
 drop policy if exists "allow_all_products" on public.products;
 create policy "allow_all_products" on public.products for all using (true) with check (true);
@@ -113,6 +127,9 @@ create policy "allow_all_sale_items" on public.sale_items for all using (true) w
 
 drop policy if exists "allow_all_account_movements" on public.account_movements;
 create policy "allow_all_account_movements" on public.account_movements for all using (true) with check (true);
+
+drop policy if exists "allow_all_cash_movements" on public.cash_movements;
+create policy "allow_all_cash_movements" on public.cash_movements for all using (true) with check (true);
 
 grant usage on schema public to anon, authenticated;
 grant all on all tables in schema public to anon, authenticated;

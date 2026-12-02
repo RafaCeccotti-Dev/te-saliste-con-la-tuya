@@ -63,6 +63,34 @@ export interface AccountMovement {
   created_at: string;
 }
 
+export interface CashMovement {
+  id: string;
+  type: "ingreso" | "egreso";
+  category: string;
+  amount: number;
+  payment_method: string;
+  description: string | null;
+  sale_id: string | null;
+  created_at: string;
+}
+
+export const CASH_INCOME_CATEGORIES = [
+  "Venta",
+  "Cobro Cuenta Corriente",
+  "Aporte / Caja inicial",
+  "Otro ingreso",
+];
+
+export const CASH_EXPENSE_CATEGORIES = [
+  "Compra de mercadería",
+  "Alquiler",
+  "Servicios (luz, internet, etc.)",
+  "Envíos / Fletes",
+  "Publicidad / Bolsas / Packaging",
+  "Retiro personal",
+  "Otros gastos",
+];
+
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   efectivo: "Efectivo",
   transferencia: "Transferencia",
