@@ -9,6 +9,7 @@ import {
   FileText,
   ShoppingCart,
   CheckCircle2,
+  X,
 } from "lucide-react";
 import { getProducts } from "@/services/products";
 import { getClients } from "@/services/clients";
@@ -181,9 +182,26 @@ export default function VentasPage() {
           Ventas
         </h2>
         <p className="text-sm text-zinc-500">
-          Al confirmar se descuenta el stock y se abre el comprobante PDF automáticamente.
+          Tocá todos los artículos que quieras sumar a la misma venta. Al confirmar se descuenta el stock y se abre el PDF.
         </p>
       </div>
+
+      {cart.length > 0 && (
+        <div className="lg:hidden flex items-center justify-between gap-3 bg-zinc-950 text-white px-4 py-3 rounded-2xl shadow-sm">
+          <div className="text-xs">
+            <p className="font-bold">
+              {cart.reduce((a, b) => a + b.quantity, 0)} artículo(s) en la venta
+            </p>
+            <p className="text-zinc-300">Total: {formatCurrency(total)}</p>
+          </div>
+          <a
+            href="#carrito-venta"
+            className="bg-amber-400 text-zinc-950 font-bold text-xs px-3.5 py-2 rounded-xl shrink-0"
+          >
+            Ir a cobrar ↓
+          </a>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Catálogo rápido */}
@@ -195,8 +213,18 @@ export default function VentasPage() {
               placeholder="Buscar por código (ej: GN01) o nombre..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
@@ -211,6 +239,8 @@ export default function VentasPage() {
             ) : (
               filteredProducts.map((p) => {
                 const disabled = p.stock <= 0;
+                const inCartQty =
+                  cart.find((i) => i.product.id === p.id)?.quantity ?? 0;
                 return (
                   <button
                     key={p.id}
@@ -220,16 +250,25 @@ export default function VentasPage() {
                     className={`text-left bg-white rounded-xl border p-3.5 transition-all ${
                       disabled
                         ? "border-zinc-200 opacity-50 cursor-not-allowed"
+                        : inCartQty > 0
+                        ? "border-zinc-950 ring-1 ring-zinc-950 bg-zinc-50/70 active:scale-[0.99]"
                         : "border-zinc-200 hover:border-zinc-900 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        {p.code && (
-                          <span className="inline-block font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 mb-1">
-                            {p.code}
-                          </span>
-                        )}
+                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                          {p.code && (
+                            <span className="inline-block font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
+                              {p.code}
+                            </span>
+                          )}
+                          {inCartQty > 0 && (
+                            <span className="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-950 text-white">
+                              En venta: {inCartQty}
+                            </span>
+                          )}
+                        </div>
                         <p className="font-semibold text-sm text-zinc-900 leading-snug">
                           {p.name}
                         </p>
@@ -263,6 +302,7 @@ export default function VentasPage() {
 
         {/* Carrito y cobro */}
         <form
+          id="carrito-venta"
           onSubmit={handleConfirmSale}
           className="lg:col-span-2 bg-white rounded-2xl border border-zinc-200 p-4 sm:p-5 flex flex-col justify-between space-y-4 h-fit"
         >
