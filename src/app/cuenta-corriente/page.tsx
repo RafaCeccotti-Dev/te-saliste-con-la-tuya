@@ -18,7 +18,7 @@ import {
 } from "@/services/clients";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { buildClientWhatsAppUrl } from "@/lib/whatsapp";
+import { generateClientStatementPdf } from "@/lib/pdf";
 import type { AccountMovement, Client } from "@/types";
 
 export default function CuentaCorrientePage() {
@@ -303,17 +303,16 @@ export default function CuentaCorrientePage() {
               </button>
             </div>
 
-            {/* Enviar ficha por WhatsApp */}
+            {/* Enviar ficha en PDF por WhatsApp */}
             <div className="pt-3">
-              <a
-                href={buildClientWhatsAppUrl(selected, movements)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => generateClientStatementPdf(selected, movements)}
                 className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                Enviar ficha por WhatsApp
-              </a>
+                Enviar ficha en PDF por WhatsApp
+              </button>
             </div>
 
             {/* Registrar pago o cargo */}
