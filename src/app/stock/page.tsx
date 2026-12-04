@@ -38,6 +38,7 @@ export default function StockPage() {
     size: "",
     color: "",
     price: "",
+    cost_price: "",
     stock: "0",
     min_stock: "2",
   });
@@ -92,6 +93,7 @@ export default function StockPage() {
       size: "",
       color: "",
       price: "",
+      cost_price: "",
       stock: "1",
       min_stock: "2",
     });
@@ -107,6 +109,7 @@ export default function StockPage() {
       size: p.size || "",
       color: p.color || "",
       price: String(p.price),
+      cost_price: String(p.cost_price ?? 0),
       stock: String(p.stock),
       min_stock: String(p.min_stock),
     });
@@ -125,6 +128,7 @@ export default function StockPage() {
         size: form.size.trim() || undefined,
         color: form.color.trim() || undefined,
         price: Number(form.price) || 0,
+        cost_price: Number(form.cost_price) || 0,
         stock: Math.max(0, Number(form.stock) || 0),
         min_stock: Math.max(0, Number(form.min_stock) || 0),
       };
@@ -281,6 +285,11 @@ export default function StockPage() {
                   <p className="font-bold text-zinc-950">
                     {formatCurrency(p.price)}
                   </p>
+                  {p.cost_price > 0 && (
+                    <p className="text-[11px] text-zinc-400">
+                      Costo: {formatCurrency(p.cost_price)}
+                    </p>
+                  )}
                   <span
                     className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                       p.stock === 0
@@ -385,28 +394,45 @@ export default function StockPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                  Categoría
+                </label>
+                <select
+                  value={form.category}
+                  onChange={(e) =>
+                    setForm({ ...form, category: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-white"
+                >
+                  {PRODUCT_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-600 mb-1">
-                    Categoría
+                    Precio de costo ($)
                   </label>
-                  <select
-                    value={form.category}
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.cost_price}
                     onChange={(e) =>
-                      setForm({ ...form, category: e.target.value })
+                      setForm({ ...form, cost_price: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-white"
-                  >
-                    {PRODUCT_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="8000"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-600 mb-1">
-                    Precio ($) *
+                    Precio de venta ($) *
                   </label>
                   <input
                     required

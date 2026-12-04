@@ -12,6 +12,7 @@ create table if not exists public.products (
   size text,
   color text,
   price numeric(12, 2) not null default 0 check (price >= 0),
+  cost_price numeric(12, 2) not null default 0 check (cost_price >= 0),
   stock integer not null default 0 check (stock >= 0),
   min_stock integer not null default 2 check (min_stock >= 0),
   active boolean not null default true,

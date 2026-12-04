@@ -12,6 +12,7 @@ export interface Product {
   size: string | null;
   color: string | null;
   price: number;
+  cost_price: number;
   stock: number;
   min_stock: number;
   active: boolean;

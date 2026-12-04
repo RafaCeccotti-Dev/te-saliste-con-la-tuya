@@ -17,6 +17,7 @@ export async function getProducts(includeInactive = false): Promise<Product[]> {
   return (data ?? []).map((p) => ({
     ...p,
     price: Number(p.price),
+    cost_price: Number(p.cost_price ?? 0),
   }));
 }
 
@@ -27,6 +28,7 @@ export async function createProduct(input: {
   size?: string;
   color?: string;
   price: number;
+  cost_price?: number;
   stock: number;
   min_stock?: number;
 }): Promise<Product> {
@@ -39,6 +41,7 @@ export async function createProduct(input: {
       size: input.size?.trim() || null,
       color: input.color?.trim() || null,
       price: input.price,
+      cost_price: input.cost_price ?? 0,
       stock: input.stock,
       min_stock: input.min_stock ?? 2,
       active: true,
@@ -47,12 +50,12 @@ export async function createProduct(input: {
     .single();
 
   if (error) throw new Error(error.message);
-  return { ...data, price: Number(data.price) };
+  return { ...data, price: Number(data.price), cost_price: Number(data.cost_price ?? 0) };
 }
 
 export async function updateProduct(
   id: string,
-  input: Partial<Pick<Product, "code" | "name" | "category" | "size" | "color" | "price" | "stock" | "min_stock" | "active">>
+  input: Partial<Pick<Product, "code" | "name" | "category" | "size" | "color" | "price" | "cost_price" | "stock" | "min_stock" | "active">>
 ): Promise<Product> {
   const { data, error } = await supabase
     .from("products")
@@ -62,7 +65,7 @@ export async function updateProduct(
     .single();
 
   if (error) throw new Error(error.message);
-  return { ...data, price: Number(data.price) };
+  return { ...data, price: Number(data.price), cost_price: Number(data.cost_price ?? 0) };
 }
 
 /** Suma (o resta) unidades al stock actual — ideal para reponer mercadería cuando llega a 0. */
