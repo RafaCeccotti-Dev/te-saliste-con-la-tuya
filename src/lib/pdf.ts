@@ -86,7 +86,23 @@ export function generateSaleReceiptPdf(sale: Sale, items: SaleItem[]) {
   y += 2;
   doc.setDrawColor(210);
   doc.line(12, y, pageWidth - 12, y);
-  y += 8;
+  y += 7;
+
+  const itemsSubtotal = items.reduce((acc, i) => acc + i.subtotal, 0);
+  const discountDiff = Math.round((itemsSubtotal - sale.total) * 100) / 100;
+  if (discountDiff > 0.01) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(80);
+    doc.text("Subtotal", 14, y);
+    doc.text(formatCurrency(itemsSubtotal), pageWidth - 14, y, { align: "right" });
+    y += 5.5;
+    doc.setTextColor(5, 150, 105);
+    doc.text("Descuento", 14, y);
+    doc.text(`-${formatCurrency(discountDiff)}`, pageWidth - 14, y, { align: "right" });
+    doc.setTextColor(30);
+    y += 7;
+  }
 
   // Total
   doc.setFont("helvetica", "bold");

@@ -28,6 +28,7 @@ export async function createSale(input: {
   clientId?: string | null;
   customerName?: string | null;
   paymentMethod: PaymentMethod;
+  discountPercent?: number;
   notes?: string;
   items: Array<{
     productId: string;
@@ -46,10 +47,18 @@ export async function createSale(input: {
     throw new Error("Para vender a cuenta corriente tenés que elegir un cliente.");
   }
 
-  const total = input.items.reduce(
+  const subtotal = input.items.reduce(
     (acc, item) => acc + item.quantity * item.unitPrice,
     0
   );
+  const pct = Math.min(100, Math.max(0, Number(input.discountPercent) || 0));
+  const discountAmount = Math.round(subtotal * (pct / 100) * 100) / 100;
+  const total = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
+
+  const discountTag = pct > 0 ? `Descuento ${pct}%` : "";
+  const combinedNotes = [discountTag, input.notes?.trim() || ""]
+    .filter(Boolean)
+    .join(" · ");
 
   // 1. Crear venta
   const { data: saleData, error: saleError } = await supabase
@@ -59,7 +68,7 @@ export async function createSale(input: {
       customer_name: input.customerName?.trim() || null,
       payment_method: input.paymentMethod,
       total,
-      notes: input.notes?.trim() || null,
+      notes: combinedNotes || null,
     })
     .select()
     .single();

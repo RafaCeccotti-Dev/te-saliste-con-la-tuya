@@ -40,6 +40,7 @@ export default function VentasPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("efectivo");
   const [clientId, setClientId] = useState("");
   const [customerName, setCustomerName] = useState("");
+  const [discountPercent, setDiscountPercent] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -117,10 +118,16 @@ export default function VentasPage() {
     setCart((prev) => prev.filter((i) => i.product.id !== productId));
   };
 
-  const total = cart.reduce(
+  const subtotal = cart.reduce(
     (acc, item) => acc + item.product.price * item.quantity,
     0
   );
+  const parsedDiscount = Math.min(
+    100,
+    Math.max(0, Number(discountPercent) || 0)
+  );
+  const discountAmount = Math.round(subtotal * (parsedDiscount / 100) * 100) / 100;
+  const total = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
 
   const handleConfirmSale = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,6 +145,7 @@ export default function VentasPage() {
         clientId: selectedClient?.id ?? null,
         customerName: selectedClient?.name ?? (customerName.trim() || null),
         paymentMethod,
+        discountPercent: parsedDiscount,
         notes: notes.trim() || undefined,
         items: cart.map((i) => ({
           productId: i.product.id,
@@ -155,6 +163,7 @@ export default function VentasPage() {
       setCart([]);
       setClientId("");
       setCustomerName("");
+      setDiscountPercent("");
       setNotes("");
       setPaymentMethod("efectivo");
       await load();
@@ -379,19 +388,67 @@ export default function VentasPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                  Descuento (%)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    value={discountPercent}
+                    onChange={(e) => setDiscountPercent(e.target.value)}
+                    placeholder="0%"
+                    className="w-24 px-3 py-2 rounded-xl border border-zinc-200 text-sm"
+                  />
+                  {[10, 15, 20].map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() =>
+                        setDiscountPercent(
+                          Number(discountPercent) === pct ? "" : String(pct)
+                        )
+                      }
+                      className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                        Number(discountPercent) === pct
+                          ? "bg-zinc-950 text-white border-zinc-950"
+                          : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50"
+                      }`}
+                    >
+                      {pct}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-600 mb-1">
                   Nota (opcional)
                 </label>
                 <input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ej: Cambio por talle, descuento..."
+                  placeholder="Ej: Cambio por talle..."
                   className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm"
                 />
               </div>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-zinc-200 space-y-3">
+          <div className="pt-3 border-t border-zinc-200 space-y-2.5">
+            {parsedDiscount > 0 && (
+              <div className="space-y-1 text-xs">
+                <div className="flex items-center justify-between text-zinc-500">
+                  <span>Subtotal</span>
+                  <span>{formatCurrency(subtotal)}</span>
+                </div>
+                <div className="flex items-center justify-between text-emerald-600 font-semibold">
+                  <span>Descuento ({parsedDiscount}%)</span>
+                  <span>-{formatCurrency(discountAmount)}</span>
+                </div>
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-zinc-600">TOTAL</span>
               <span className="text-2xl font-bold text-zinc-950">
